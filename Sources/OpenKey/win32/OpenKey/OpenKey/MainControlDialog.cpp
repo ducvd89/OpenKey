@@ -126,6 +126,9 @@ void MainControlDialog::initDialog() {
     checkRestoreIfWrongSpelling = GetDlgItem(hTabPage1, IDC_CHECK_RESTORE_IF_WRONG_SPELLING);
     createToolTip(checkRestoreIfWrongSpelling, IDS_STRING_RESTORE_IF_WRONG_SPELLING);
 
+    checkEnglishContext = GetDlgItem(hTabPage1, IDC_CHECK_ENGLISH_CONTEXT);
+    createToolTip(checkEnglishContext, IDS_STRING_ENGLISH_CONTEXT);
+
     checkAllowZWJF = GetDlgItem(hTabPage1, IDC_CHECK_ALLOW_ZJWF);
     createToolTip(checkAllowZWJF, IDS_STRING_ALLOW_ZWFJ);
 
@@ -346,6 +349,7 @@ void MainControlDialog::fillData() {
     SendMessage(checkRunWithWindows, BM_SETCHECK, vRunWithWindows ? 1 : 0, 0);
     SendMessage(checkSpelling, BM_SETCHECK, vCheckSpelling ? 1 : 0, 0);
     SendMessage(checkRestoreIfWrongSpelling, BM_SETCHECK, vRestoreIfWrongSpelling ? 1 : 0, 0);
+    SendMessage(checkEnglishContext, BM_SETCHECK, vEnglishContext ? 1 : 0, 0);
     SendMessage(checkModernIcon, BM_SETCHECK, vUseGrayIcon ? 1 : 0, 0);
     SendMessage(checkAllowZWJF, BM_SETCHECK, vAllowConsonantZFWJ ? 1 : 0, 0);
     SendMessage(checkTempOffSpelling, BM_SETCHECK, vTempOffSpelling ? 1 : 0, 0);
@@ -370,6 +374,7 @@ void MainControlDialog::fillData() {
     SendMessage(checkFixChromium, BM_SETCHECK, vFixChromiumBrowser ? 1 : 0, 0);
 
     EnableWindow(checkRestoreIfWrongSpelling, vCheckSpelling);
+    EnableWindow(checkEnglishContext, vCheckSpelling && vRestoreIfWrongSpelling);
     EnableWindow(checkAllowZWJF, vCheckSpelling);
     EnableWindow(checkTempOffSpelling, vCheckSpelling);
     EnableWindow(checkFixChromium, vFixRecommendBrowser);
@@ -473,12 +478,18 @@ void MainControlDialog::onCheckboxClicked(const HWND& hWnd) {
         APP_SET_DATA(vCheckSpelling, val ? 1 : 0);
         vSetCheckSpelling();
         EnableWindow(checkRestoreIfWrongSpelling, vCheckSpelling);
+        EnableWindow(checkEnglishContext, vCheckSpelling && vRestoreIfWrongSpelling);
         EnableWindow(checkAllowZWJF, vCheckSpelling);
         EnableWindow(checkTempOffSpelling, vCheckSpelling);
     }
     else if (hWnd == checkRestoreIfWrongSpelling) {
         val = (int)SendMessage(hWnd, BM_GETCHECK, 0, 0);
         APP_SET_DATA(vRestoreIfWrongSpelling, val ? 1 : 0);
+        EnableWindow(checkEnglishContext, vCheckSpelling && vRestoreIfWrongSpelling);
+    }
+    else if (hWnd == checkEnglishContext) {
+        val = (int)SendMessage(hWnd, BM_GETCHECK, 0, 0);
+        APP_SET_DATA(vEnglishContext, val ? 1 : 0);
     }
     else if (hWnd == checkUseClipboard) {
         val = (int)SendMessage(hWnd, BM_GETCHECK, 0, 0);

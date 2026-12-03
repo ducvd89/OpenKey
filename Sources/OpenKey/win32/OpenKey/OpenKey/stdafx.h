@@ -68,6 +68,7 @@ extern int vUseModernOrthography;
 extern int vQuickTelex;
 extern int vSwitchKeyStatus;
 extern int vRestoreIfWrongSpelling;
+extern int vEnglishContext; //owned by the engine
 extern int vFixRecommendBrowser;
 extern int vUseMacro;
 extern int vUseMacroInEnglishMode;

@@ -182,6 +182,7 @@
 #define IDS_STRING_MACRO_AUTO_CAP       1065
 #define IDS_STRING_START_CONSONANT      1066
 #define IDS_STRING_END_CONSONANT        1067
+#define IDS_STRING_ENGLISH_CONTEXT      1068
 #define IDC_CHECK_OTHER_LANGUAGES       1068
 #define IDC_LIST_APP_PROFILE            1100
 #define IDC_COMBO_APP_EXE               1101
@@ -190,6 +191,7 @@
 #define IDC_BUTTON_SAVE_PROFILE         1104
 #define IDC_BUTTON_DELETE_PROFILE       1105
 #define IDC_BUTTON_APP_PROFILE          1106
+#define IDC_CHECK_ENGLISH_CONTEXT       1107
 #define IDC_STATIC                      -1
 
 // Next default values for new objects
@@ -199,7 +201,7 @@
 #define _APS_NO_MFC                     1
 #define _APS_NEXT_RESOURCE_VALUE        151
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1107
+#define _APS_NEXT_CONTROL_VALUE         1108
 #define _APS_NEXT_SYMED_VALUE           110
 #endif
 #endif

@@ -11,6 +11,7 @@ which is released under GPL license.
 You can fork, modify, improve this program. If you
 redistribute your new version, it MUST be open source.
 -----------------------------------------------------------*/
+#include <algorithm>
 #include "stdafx.h"
 #include "AppDelegate.h"
 #include "AppProfile.h"
@@ -88,6 +89,7 @@ void OpenKeyInit() {
 	APP_GET_DATA(vQuickTelex, 0);
 	APP_GET_DATA(vSwitchKeyStatus, 0x7A000206);
 	APP_GET_DATA(vRestoreIfWrongSpelling, 1);
+	APP_GET_DATA(vEnglishContext, 0);
 	APP_GET_DATA(vFixRecommendBrowser, 1);
 	APP_GET_DATA(vUseMacro, 1);
 	APP_GET_DATA(vUseMacroInEnglishMode, 0);
