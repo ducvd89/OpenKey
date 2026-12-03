@@ -2,7 +2,7 @@ name: MSBuild
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "master", "linux-fcitx5" ]
   pull_request:
     branches: [ "master" ]
 
