@@ -32,6 +32,7 @@ if(BUILD_ADDON)
     target_compile_definitions(openkey PRIVATE LINUX)
     target_include_directories(openkey PRIVATE src ${ENGINE_DIR} ${ENGINE_DIR}/platforms)
     target_compile_options(openkey PRIVATE -w)
+    target_compile_features(openkey PRIVATE cxx_std_20) # current fcitx5 headers need C++20
     target_link_libraries(openkey PRIVATE Fcitx5::Core)
 
     configure_file(data/openkey.conf openkey.conf @ONLY)
