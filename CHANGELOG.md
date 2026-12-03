@@ -1,5 +1,8 @@
 # OpenKey Change Log
 
+##### OpenKey for Linux 0.2.0:
+- Thêm cách gửi chữ "xoá và gõ lại trực tiếp" cho Wayland (không gạch chân), kèm danh sách ứng dụng luôn dùng preedit. Mặc định vẫn là preedit.
+
 ##### OpenKey for Linux 0.1.0:
 - Addon fcitx5 dùng chung bộ máy gõ với macOS và Windows, đóng gói cho Arch Linux (pacman).
 

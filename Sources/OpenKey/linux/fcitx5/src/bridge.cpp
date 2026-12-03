@@ -66,6 +66,20 @@ std::string toUtf8(const std::u32string& text) {
     return out;
 }
 
+std::u32string fromUtf8(const std::string& text) {
+    std::u32string out;
+    for (size_t i = 0; i < text.size();) {
+        unsigned char c = text[i];
+        int extra = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
+        char32_t cp = extra == 0 ? c : (c & (0x3F >> extra));
+        for (int k = 1; k <= extra && i + k < text.size(); k++)
+            cp = (cp << 6) | ((unsigned char)text[i + k] & 0x3F);
+        out += cp;
+        i += extra + 1;
+    }
+    return out;
+}
+
 // Same conversion the engine tests use to read the engine's character data (code table 0, Unicode).
 char32_t toChar(Uint32 data) {
     if (data & (PURE_CHARACTER_MASK | CHAR_CODE_MASK))
@@ -137,6 +151,17 @@ Outcome apply(char32_t rawChar) {
 }
 
 } // namespace
+
+TextEdit makeEdit(const std::string& shown, const std::string& target) {
+    std::u32string a = fromUtf8(shown), b = fromUtf8(target);
+    size_t common = 0;
+    while (common < a.size() && common < b.size() && a[common] == b[common])
+        common++;
+    TextEdit edit;
+    edit.deleteCount = a.size() - common;
+    edit.insert = toUtf8(b.substr(common));
+    return edit;
+}
 
 void init() {
     state = (vKeyHookState*)vKeyInit();

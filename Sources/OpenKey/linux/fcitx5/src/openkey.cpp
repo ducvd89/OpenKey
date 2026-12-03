@@ -21,7 +21,10 @@
 #include <fcitx/instance.h>
 #include <fcitx/text.h>
 
+#include <algorithm>
+#include <cctype>
 #include <cstdlib>
+#include <sstream>
 #include <string>
 
 namespace fcitx {
@@ -42,7 +45,16 @@ FCITX_CONFIGURATION(
     Option<bool> quickEndConsonant{this, "QuickEndConsonant", "Gõ tắt phụ âm cuối (g→ng, h→nh, k→ch)", false};
     Option<bool> upperCaseFirstChar{this, "UpperCaseFirstChar", "Viết hoa chữ cái đầu câu", false};
     Option<bool> useMacro{this, "UseMacro", "Cho phép gõ tắt (~/.config/openkey/macros.txt)", true};
-    Option<bool> autoCapsMacro{this, "AutoCapsMacro", "Tự viết hoa theo gõ tắt", false};);
+    Option<bool> autoCapsMacro{this, "AutoCapsMacro", "Tự viết hoa theo gõ tắt", false};
+    Option<int, IntConstrain> outputMode{
+        this, "OutputMode",
+        "Cách gửi chữ (0 preedit có gạch chân, 1 xoá và gõ lại trực tiếp: không gạch chân, tự dùng preedit "
+        "nếu ứng dụng không hỗ trợ)",
+        0, IntConstrain(0, 1)};
+    Option<std::string> preeditApps{
+        this, "PreeditApps",
+        "Ứng dụng luôn dùng preedit dù chọn cách 1 (tên chương trình, cách nhau bằng dấu phẩy, ví dụ: firefox,code)",
+        ""};);
 
 class OpenKeyEngine final : public InputMethodEngineV2 {
 public:
@@ -94,10 +106,12 @@ public:
 
     void reset(const InputMethodEntry&, InputContextEvent& event) override {
         show(event.inputContext(), openkey::flush());
+        shown_.clear();
     }
 
     void deactivate(const InputMethodEntry&, InputContextEvent& event) override {
         show(event.inputContext(), openkey::flush());
+        shown_.clear();
     }
 
     const Configuration* getConfig() const override { return &config_; }
@@ -145,16 +159,36 @@ private:
         return dir + "/openkey/macros.txt";
     }
 
-    // Send the committed text, then show what is still being composed.
-    static void show(InputContext* ic, const openkey::Outcome& out) {
-        if (!out.commit.empty())
-            ic->commitString(out.commit);
+    // Does this application get the text typed straight into it rather than shown as preedit?
+    bool editInPlace(InputContext* ic) const {
+        if (*config_.outputMode != 1)
+            return false;
+        // Only clients that report surrounding text can take "delete these, type those".
+        if (!ic->capabilityFlags().test(CapabilityFlag::SurroundingText))
+            return false;
+        std::string program = ic->program();
+        std::transform(program.begin(), program.end(), program.begin(),
+                       [](unsigned char c) { return std::tolower(c); });
+        std::stringstream list(*config_.preeditApps);
+        std::string name;
+        while (std::getline(list, name, ',')) {
+            name.erase(0, name.find_first_not_of(" \t"));
+            name.erase(name.find_last_not_of(" \t") + 1);
+            std::transform(name.begin(), name.end(), name.begin(),
+                           [](unsigned char c) { return std::tolower(c); });
+            if (!name.empty() && name == program)
+                return false;
+        }
+        return true;
+    }
+
+    void showPreedit(InputContext* ic, const std::string& preedit) {
         InputPanel& panel = ic->inputPanel();
         panel.reset();
-        if (!out.preedit.empty()) {
+        if (!preedit.empty()) {
             Text text;
-            text.append(out.preedit, TextFormatFlag::Underline);
-            text.setCursor(static_cast<int>(out.preedit.size()));
+            text.append(preedit, TextFormatFlag::Underline);
+            text.setCursor(static_cast<int>(preedit.size()));
             if (ic->capabilityFlags().test(CapabilityFlag::Preedit)) {
                 panel.setClientPreedit(text);
             } else {
@@ -165,7 +199,30 @@ private:
         ic->updateUserInterface(UserInterfaceComponent::InputPanel);
     }
 
+    // Send the committed text, then show what is still being composed.
+    void show(InputContext* ic, const openkey::Outcome& out) {
+        if (editInPlace(ic)) {
+            // The word is already in the application. Change it to what the engine now says: one
+            // delete and one commit, which the Wayland input method protocol applies together.
+            const std::string target = out.commit + out.preedit;
+            openkey::TextEdit edit = openkey::makeEdit(shown_, target);
+            if (edit.deleteCount > 0)
+                ic->deleteSurroundingText(-static_cast<int>(edit.deleteCount),
+                                          static_cast<unsigned int>(edit.deleteCount));
+            if (!edit.insert.empty())
+                ic->commitString(edit.insert);
+            shown_ = out.commit.empty() ? out.preedit : std::string();
+            showPreedit(ic, std::string()); // no preedit in this mode
+            return;
+        }
+        shown_.clear();
+        if (!out.commit.empty())
+            ic->commitString(out.commit);
+        showPreedit(ic, out.preedit);
+    }
+
     Instance* instance_;
+    std::string shown_; // the word already typed into the application (edit-in-place mode)
     OpenKeyConfig config_;
 };
 

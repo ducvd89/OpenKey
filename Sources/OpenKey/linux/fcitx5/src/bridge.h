@@ -37,6 +37,14 @@ struct Outcome {
     std::string preedit;    // the word still being composed, UTF-8
 };
 
+// What it takes to turn the text an application already has into another text: delete the last
+// `deleteCount` characters, then type `insert`. Both strings are UTF-8.
+struct TextEdit {
+    size_t deleteCount = 0;
+    std::string insert;
+};
+TextEdit makeEdit(const std::string& shown, const std::string& target);
+
 void init();
 void applyOptions(const Options& options);
 // Reads lines "abbreviation:expansion". Missing file means no macros.

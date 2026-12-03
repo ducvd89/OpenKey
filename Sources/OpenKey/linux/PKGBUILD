@@ -1,6 +1,6 @@
 # OpenKey for Linux: a Vietnamese input method for fcitx5.
 pkgname=fcitx5-openkey
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='OpenKey Vietnamese input method for fcitx5'
 arch=('x86_64' 'aarch64')

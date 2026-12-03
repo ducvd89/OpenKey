@@ -45,6 +45,41 @@ static void expect(const char* keys, const char* want) {
     }
 }
 
+// The same keys through the edit-in-place path: the application text is only ever changed by
+// "delete N characters, type this", and must end up the same as with preedit.
+static std::string app;   // what the application holds
+static std::string shown; // the word the addon has typed into it
+
+static std::string typeInPlace(const char* keys) {
+    app.clear();
+    shown.clear();
+    openkey::flush();
+    for (const char* p = keys; *p; p++) {
+        bool backspace = *p == '<';
+        openkey::Outcome out = backspace ? openkey::feedBackspace() : openkey::feedCharacter((unsigned char)*p);
+        openkey::TextEdit edit = openkey::makeEdit(shown, out.commit + out.preedit);
+        for (size_t i = 0; i < edit.deleteCount; i++)
+            dropLastUtf8Char(app);
+        app += edit.insert;
+        shown = out.commit.empty() ? out.preedit : std::string();
+        if (!out.handled) {
+            if (backspace)
+                dropLastUtf8Char(app);
+            else
+                app += *p;
+        }
+    }
+    return app;
+}
+
+static void expectSame(const char* keys) {
+    std::string a = type(keys), b = typeInPlace(keys);
+    if (a != b) {
+        printf("FAIL in place %-14s preedit \"%s\" in place \"%s\"\n", keys, a.c_str(), b.c_str());
+        failures++;
+    }
+}
+
 int main() {
     openkey::init();
     openkey::Options o;
@@ -67,6 +102,24 @@ int main() {
     openkey::applyOptions(o);
     expect("Vie6t5 ", "Việt ");
     expect("to6i ", "tôi ");
+
+    openkey::TextEdit e = openkey::makeEdit("viê", "việ");
+    if (e.deleteCount != 1 || e.insert != "ệ") {
+        printf("FAIL makeEdit replace\n");
+        failures++;
+    }
+    e = openkey::makeEdit("việ", "việt");
+    if (e.deleteCount != 0 || e.insert != "t") {
+        printf("FAIL makeEdit append\n");
+        failures++;
+    }
+
+    o.inputType = 0;
+    openkey::applyOptions(o);
+    const char* same[] = {"vieetj", "Vieetj Nam ", "xin chaof ", "nguoiwf ", "ddi ", "pass ", "data ",
+                          "vieetj<", "a<<b", "toi, ban", "thaanf ", "huowng ", "quoocs gia, "};
+    for (const char* keys : same)
+        expectSame(keys);
 
     if (failures == 0)
         printf("bridge: all checks passed\n");
