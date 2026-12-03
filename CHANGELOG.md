@@ -1,6 +1,7 @@
 # OpenKey Change Log
 
-##### OpenKey for Linux: (in development)
+##### OpenKey for Linux 0.1.0:
+- Addon fcitx5 dùng chung bộ máy gõ với macOS và Windows, đóng gói cho Arch Linux (pacman).
 
 ##### Version 1.2 RC5: (26/08/2019)
 - Sửa lỗi không gõ được chữ "quởn".

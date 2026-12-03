@@ -1,0 +1,68 @@
+name: Linux
+
+on:
+  push:
+    branches: [ "master" ]
+    paths:
+      - "Sources/OpenKey/linux/**"
+      - "Sources/OpenKey/engine/**"
+      - ".github/workflows/linux.yml"
+  pull_request:
+    branches: [ "master" ]
+    paths:
+      - "Sources/OpenKey/linux/**"
+      - "Sources/OpenKey/engine/**"
+      - ".github/workflows/linux.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  arch-package:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+    - name: Install build tools
+      run: pacman -Syu --noconfirm --needed base-devel cmake fcitx5 git
+
+    - uses: actions/checkout@v4
+
+    - name: Build the pacman package
+      run: |
+        useradd -m builder
+        ver=$(sed -n 's/^pkgver=//p' Sources/OpenKey/linux/PKGBUILD)
+        mkdir /home/builder/pkg
+        # Build from this checkout instead of the release tag.
+        tar czf "/home/builder/pkg/fcitx5-openkey-$ver.tar.gz" --exclude=.git \
+            --transform "s,^\.,OpenKey-linux-$ver," .
+        sed -E 's|^source=.*|source=("$pkgname-$pkgver.tar.gz")|' Sources/OpenKey/linux/PKGBUILD \
+            > /home/builder/pkg/PKGBUILD
+        chown -R builder /home/builder/pkg
+        cd /home/builder/pkg
+        su builder -c 'makepkg --noconfirm --cleanbuild'
+        ls -l *.pkg.tar.zst
+
+    - name: Check the package contents
+      run: |
+        cd /home/builder/pkg
+        pacman -U --noconfirm *.pkg.tar.zst
+        test -f /usr/lib/fcitx5/libopenkey.so
+        test -f /usr/share/fcitx5/addon/openkey.conf
+        test -f /usr/share/fcitx5/inputmethod/openkey.conf
+        ldd /usr/lib/fcitx5/libopenkey.so | tee /dev/stderr | { ! grep "not found"; }
+        # The addon must load and register with fcitx5 without a display.
+        timeout 20 fcitx5 --verbose '*=5' > /tmp/fcitx5.log 2>&1 || true
+        grep -i "openkey" /tmp/fcitx5.log | head -20
+        ! grep -i "openkey.*\(fail\|error\|cannot\)" /tmp/fcitx5.log
+
+    - name: Collect
+      run: |
+        mkdir /out
+        cp /home/builder/pkg/*.pkg.tar.zst /out/
+        cd /out && sha256sum *.pkg.tar.zst > SHA256SUMS && cat SHA256SUMS
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: fcitx5-openkey-arch
+        path: /out/*
