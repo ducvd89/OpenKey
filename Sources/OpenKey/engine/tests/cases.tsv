@@ -146,3 +146,23 @@ quick	Cca 	Cha
 -	abc ijw	abc iự
 -	$os⌫⌫as 	$as 
 -	$⌫as 	á 
+
+# A mark key after vowels that are no Vietnamese vowel group ("ou", "ea", "oi" after "u"...) is a plain letter,
+# so "source" is never "sỏuce" while it is typed. Valid groups still take the mark.
+-	source 	source 
+-	source	source
+-	sour	sour
+restore	source 	source 
+-	beast	beast
+-	court	court
+-	dear	dear
+-	boys	boys
+-	aerial	aerial
+-	courage	courage
+-	quas 	quá 
+-	gias 	giá 
+-	hoaf 	hòa 
+-	thuyeetj 	thuyệt 
+-	tuoos 	tuố 
+-	khuyur 	khuỷu 
+-	nguoiwf 	người 
