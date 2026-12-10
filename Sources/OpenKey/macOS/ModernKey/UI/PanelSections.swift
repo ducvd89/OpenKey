@@ -271,6 +271,9 @@ struct SystemSection: View {
                 SettingToggle(title: "Tương thích Telex trên layout khác",
                               caption: "Dvorak, Colemak…",
                               isOn: store.flag("vPerformLayoutCompat") { vPerformLayoutCompat = $0 })
+                SettingToggle(title: "Dùng bộ gõ của Apple khi gặp Secure Input",
+                              caption: "Khi một ứng dụng bật Secure Input (Terminal, trình quản lý mật khẩu…), macOS không cho OpenKey nhận phím. OpenKey tạm chuyển sang bộ gõ tiếng Việt của Apple cùng kiểu gõ (Telex, VNI, Simple Telex) rồi chuyển về khi hết. Từ đang gõ khi đó được gạch chân.",
+                              isOn: store.flag(OKSecureInputFallbackKey, after: { _ in OKSecureInputFallback.shared.reconcile() }))
             }
 
             HStack {

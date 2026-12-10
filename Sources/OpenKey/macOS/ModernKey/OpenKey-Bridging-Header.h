@@ -36,3 +36,5 @@ extern int vShowIconOnDock;
 extern int vAutoCapsMacro;
 extern int vFixChromiumBrowser;
 extern int vPerformLayoutCompat;
+
+#import "SecureInputFallback.h"

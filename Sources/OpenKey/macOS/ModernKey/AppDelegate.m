@@ -17,6 +17,7 @@
 #import "ViewController.h"
 #import "OpenKeyManager.h"
 #import "MJAccessibilityUtils.h"
+#import "SecureInputFallback.h"
 #import "OpenKey-Swift.h"
 
 AppDelegate* appDelegate;
@@ -181,6 +182,7 @@ static void passwordFieldFocusChanged(AXObserverRef observer, AXUIElementRef ele
         NSBeep();
 
     [self createStatusBarMenu];
+    [OKSecureInputFallback.shared start];
     
     //init
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -219,6 +221,7 @@ static void passwordFieldFocusChanged(AXObserverRef observer, AXUIElementRef ele
 - (void)applicationWillTerminate:(NSNotification *)aNotification {
     [self stopPermissionRetry];
     [self stopObservingPasswordFields];
+    [OKSecureInputFallback.shared stop];
 }
 
 -(void) createStatusBarMenu {
@@ -283,7 +286,11 @@ static void passwordFieldFocusChanged(AXObserverRef observer, AXUIElementRef ele
 -(void)menuNeedsUpdate:(NSMenu *)menu {
     NSString *holder = [OpenKeyManager secureInputHolder];
     mnuSecureInput.hidden = holder == nil;
-    if (holder.length) {
+    if (holder && OKSecureInputFallback.shared.active) {
+        mnuSecureInput.title = holder.length
+            ? [NSString stringWithFormat:@"%@ đang bật Secure Input, đang gõ bằng bộ gõ tiếng Việt của Apple", holder]
+            : @"Secure Input đang bật, đang gõ bằng bộ gõ tiếng Việt của Apple";
+    } else if (holder.length) {
         mnuSecureInput.title = [NSString stringWithFormat:@"⚠︎ %@ đang bật Secure Input, OpenKey không nhận được phím", holder];
     } else if (holder) {
         mnuSecureInput.title = @"⚠︎ Secure Input đang bật, OpenKey không nhận được phím";
@@ -357,6 +364,7 @@ static void passwordFieldFocusChanged(AXObserverRef observer, AXUIElementRef ele
     vShowIconOnDock = 0;[[NSUserDefaults standardUserDefaults] setInteger:vShowIconOnDock forKey:@"vShowIconOnDock"];
     vFixChromiumBrowser = 0;[[NSUserDefaults standardUserDefaults] setInteger:vFixChromiumBrowser forKey:@"vFixChromiumBrowser"];
     vPerformLayoutCompat = 0;[[NSUserDefaults standardUserDefaults] setInteger:vPerformLayoutCompat forKey:@"vPerformLayoutCompat"];
+    [[NSUserDefaults standardUserDefaults] setInteger:1 forKey:OKSecureInputFallbackKey];
 
     [[NSUserDefaults standardUserDefaults] setInteger:1 forKey:@"GrayIcon"];
     [[NSUserDefaults standardUserDefaults] setInteger:1 forKey:@"RunOnStartup"];
@@ -487,6 +495,7 @@ static void passwordFieldFocusChanged(AXObserverRef observer, AXUIElementRef ele
     }
     [self fillData];
     [OKControlPanel.shared reload];
+    [OKSecureInputFallback.shared reconcile];
 }
 
 #pragma mark -StatusBar menu action
@@ -553,6 +562,7 @@ static void passwordFieldFocusChanged(AXObserverRef observer, AXUIElementRef ele
     vInputType = index;
     [self fillData];
     [OKControlPanel.shared reload];
+    [OKSecureInputFallback.shared reconcile];
 }
 
 - (void)onCodeTableChanged:(int)index {

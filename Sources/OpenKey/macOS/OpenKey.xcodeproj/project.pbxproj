@@ -50,6 +50,7 @@
 		23E2E4A02314FD3A006CCC3E /* Vietnamese.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 23E2E49B2314FD3A006CCC3E /* Vietnamese.cpp */; };
 		23F512852336386200397988 /* MJAccessibilityUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = 23F512832336386200397988 /* MJAccessibilityUtils.m */; };
 		A534F32629D8B78100296F25 /* Carbon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 23874B0F220160A500000BC8 /* Carbon.framework */; };
+		0CDD00000000000000000003 /* SecureInputFallback.m in Sources */ = {isa = PBXBuildFile; fileRef = 0CDD00000000000000000001 /* SecureInputFallback.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -147,6 +148,8 @@
 		23E2E49C2314FD3A006CCC3E /* SmartSwitchKey.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SmartSwitchKey.h; sourceTree = "<group>"; };
 		23F512832336386200397988 /* MJAccessibilityUtils.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MJAccessibilityUtils.m; sourceTree = "<group>"; };
 		23F512842336386200397988 /* MJAccessibilityUtils.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MJAccessibilityUtils.h; sourceTree = "<group>"; };
+		0CDD00000000000000000001 /* SecureInputFallback.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SecureInputFallback.m; sourceTree = "<group>"; };
+		0CDD00000000000000000002 /* SecureInputFallback.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SecureInputFallback.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -250,6 +253,8 @@
 				23136D90231FBD49000764E6 /* ConvertToolViewController.h */,
 				23136D91231FBD49000764E6 /* ConvertToolViewController.mm */,
 				2371AAEE22FA85B200CA1B57 /* OpenKey.mm */,
+				0CDD00000000000000000002 /* SecureInputFallback.h */,
+				0CDD00000000000000000001 /* SecureInputFallback.m */,
 			);
 			path = ModernKey;
 			sourceTree = "<group>";
@@ -454,6 +459,7 @@
 				0CDA00030000000000000002 /* PanelSections.swift in Sources */,
 				0CDA00040000000000000002 /* AppProfilesSection.swift in Sources */,
 				0CDA00050000000000000002 /* LanguageHUD.swift in Sources */,
+				0CDD00000000000000000003 /* SecureInputFallback.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

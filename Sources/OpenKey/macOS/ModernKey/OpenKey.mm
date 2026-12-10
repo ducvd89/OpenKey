@@ -306,6 +306,23 @@ extern "C" {
         [prefs setObject:_data forKey:@"smartSwitchKey"];
     }
     
+    // While Apple's Vietnamese input method types in OpenKey's place (see SecureInputFallback),
+    // the tap lets every key through.
+    static BOOL secureInputFallbackActive;
+
+    void SetSecureInputFallbackActive(BOOL active) {
+        if (active != secureInputFallbackActive) {
+            secureInputFallbackActive = active;
+            fnKeyDown = false;
+            fnShortcutArmed = false;
+            RequestNewSession();
+        }
+    }
+
+    BOOL IsPasswordFieldActive(void) {
+        return passwordFieldActive;
+    }
+
     BOOL HasActiveAppProfile(void) {
         return activeAppProfileIdentifier != nil;
     }
@@ -796,6 +813,9 @@ extern "C" {
         }
         //dont handle my event
         if (CGEventGetIntegerValueField(event, kCGEventSourceStateID) == CGEventSourceGetSourceStateID(myEventSource)) {
+            return event;
+        }
+        if (secureInputFallbackActive) {
             return event;
         }
         
