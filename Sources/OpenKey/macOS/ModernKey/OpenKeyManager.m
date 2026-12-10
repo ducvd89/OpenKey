@@ -10,6 +10,7 @@
 #import "OpenKeyManager.h"
 #import "AppDelegate.h"
 #import "MJAccessibilityUtils.h"
+#import "Updater.h"
 #include <string.h>
 #include <sys/sysctl.h>
 
@@ -392,25 +393,39 @@ static NSDictionary *latestMacRelease(NSArray *releases) {
                 return;
             }
             if (needUpdating || callback != nil) {
-                [self showUpdateMessage:parent needUpdating:needUpdating newVersion:latest releasePage:page];
+                [self showUpdateMessage:parent needUpdating:needUpdating newVersion:latest release:release releasePage:page];
             }
         });
     }] resume];
 }
 
-+(void)showUpdateMessage:(NSWindow*)parent needUpdating:(BOOL)needUpdating newVersion:(NSString*)versionString releasePage:(NSString *)page {
++(void)showUpdateMessage:(NSWindow*)parent needUpdating:(BOOL)needUpdating newVersion:(NSString*)versionString release:(NSDictionary *)release releasePage:(NSString *)page {
+    BOOL installable = needUpdating && [OKUpdater canInstallRelease:release];
     NSAlert *alert = [[NSAlert alloc] init];
     [alert setMessageText:(needUpdating ? [NSString stringWithFormat:@"OpenKey có phiên bản mới (%@)", versionString] : @"Bạn đang dùng phiên bản mới nhất!")];
-    [alert setInformativeText:(needUpdating ? @"Mở trang phát hành trên GitHub để tải bản mới?" : @"")];
+    if (installable) {
+        [alert setInformativeText:@"OpenKey sẽ tải bản mới, cài đè lên bản này rồi tự khởi động lại."];
+    } else {
+        [alert setInformativeText:(needUpdating ? @"Mở trang phát hành trên GitHub để tải bản mới?" : @"")];
+    }
 
     if (!needUpdating) {
         [alert addButtonWithTitle:@"OK"];
+    } else if (installable) {
+        [alert addButtonWithTitle:@"Cập nhật"];
+        [alert addButtonWithTitle:@"Để sau"];
+        [alert addButtonWithTitle:@"Xem thay đổi"];
     } else {
         [alert addButtonWithTitle:@"Tải về"];
         [alert addButtonWithTitle:@"Để sau"];
     }
     void (^handle)(NSModalResponse) = ^(NSModalResponse returnCode) {
-        if (returnCode == NSAlertFirstButtonReturn && needUpdating) {
+        if (!needUpdating) {
+            return;
+        }
+        if (returnCode == NSAlertFirstButtonReturn && installable) {
+            [OKUpdater installRelease:release version:versionString];
+        } else if (returnCode == NSAlertFirstButtonReturn || returnCode == NSAlertThirdButtonReturn) {
             [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:page]];
         }
     };
