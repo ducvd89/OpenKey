@@ -225,6 +225,8 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,80,204,10
     CONTROL         "Tạm tắt OpenKey bằng phím Alt",IDC_CHECK_TEMP_OFF_OPEN_KEY,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,151,65,123,10
+    CONTROL         "Nhận diện tiếng Anh theo ngữ cảnh",IDC_CHECK_ENGLISH_CONTEXT,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,151,80,150,10
     PUSHBUTTON      "Thiết lập theo ứng dụng...",IDC_BUTTON_APP_PROFILE,7,96,110,14
 END
 
@@ -489,6 +491,8 @@ BEGIN
                             "Tính năng kiểm tra chính tả tương đối, hạn chế gõ sai từ, cải thiện việc gõ Tiếng Anh khi bật chế độ gõ Tiếng Việt"
     IDS_STRING_RESTORE_IF_WRONG_SPELLING 
                             "Từ nào sai Tiếng Việt thì tự động phục hồi lại những phím đã gõ"
+    IDS_STRING_ENGLISH_CONTEXT 
+                            "Sau các từ như the, and, with... giữ nguyên cả những từ trùng với tiếng Việt (this, list, tax). Cần bật tự khôi phục phím với từ sai."
     IDS_STRING_USE_CLIPBOARD 
                             "Nếu có ứng dụng nào không thể gõ Tiếng Việt, hãy bật tính năng này lên. Bình thường thì không nên dùng tính năng này."
     IDS_STRING_ALLOW_ZWFJ   "Vẫn cho phép dùng các chữ z w f j làm phụ âm khi có bật tính năng kiểm tra chính tả"

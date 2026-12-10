@@ -6,7 +6,7 @@ Bộ gõ tiếng Việt nguồn mở cho macOS. OpenKey gõ bằng kỹ thuật 
 
 ### [Tải bản mới nhất](https://github.com/ducvd89/OpenKey/releases/latest)
 
-Đây là một bản fork của [OpenKey](https://github.com/tuyenvm/OpenKey) do Mai Vũ Tuyên phát triển. Bản fork chỉ phát hành cho macOS.
+Đây là một bản fork của [OpenKey](https://github.com/tuyenvm/OpenKey) do Mai Vũ Tuyên phát triển. Bản fork phát hành cho macOS và, từ bản thử nghiệm đầu tiên, cho Arch Linux (fcitx5, xem [hướng dẫn](Sources/OpenKey/linux/README.md)).
 
 ![Bộ gõ](docs/images/openkey-bo-go.png "Bộ gõ")
 ![Theo ứng dụng](docs/images/openkey-theo-ung-dung.png "Theo ứng dụng")
@@ -74,7 +74,7 @@ $ Sources/OpenKey/engine/tests/run.sh
 
 Bộ kiểm thử gồm các ca cố định, kiểm tra gõ đi gõ lại từ tiếng Việt, đếm số từ tiếng Anh bị gõ sai, và gõ phím ngẫu nhiên dưới AddressSanitizer.
 
-- Repo vẫn giữ mã nguồn [Windows](Sources/OpenKey/win32) và [Linux](Sources/OpenKey/linux) của bản gốc. Bản fork không phát hành cho hai nền tảng này.
+- Mã nguồn [Linux](Sources/OpenKey/linux) là addon fcitx5 viết mới, dùng chung bộ máy gõ. Mã nguồn [Windows](Sources/OpenKey/win32) vẫn là của bản gốc, đã đồng bộ với bộ máy gõ hiện tại nhưng bản fork chưa phát hành cho Windows.
 
 ## Ghi công và giấy phép
 

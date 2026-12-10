@@ -183,6 +183,7 @@ void AppDelegate::onDefaultConfig() {
 	APP_SET_DATA(vQuickTelex, 0);
 	APP_SET_DATA(vSwitchKeyStatus, DEFAULT_SWITCH_STATUS);
 	APP_SET_DATA(vRestoreIfWrongSpelling, 1);
+	APP_SET_DATA(vEnglishContext, 0);
 	APP_SET_DATA(vFixRecommendBrowser, 1);
 	APP_SET_DATA(vUseMacro, 0);
 	APP_SET_DATA(vUseMacroInEnglishMode, 0);

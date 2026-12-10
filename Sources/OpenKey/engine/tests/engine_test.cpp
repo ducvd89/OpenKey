@@ -50,9 +50,9 @@ static int checks = 0;
 
 // How many of the words in english_words.txt may come out altered. Ceilings only ever go down;
 // raise one only for a deliberate behaviour change.
-static const int ENGLISH_CEILING_PLAIN = 2984;
-static const int ENGLISH_CEILING_RESTORE = 372;
-static const int ENGLISH_CEILING_CONTEXT = 221;
+static const int ENGLISH_CEILING_PLAIN = 2831;
+static const int ENGLISH_CEILING_RESTORE = 371;
+static const int ENGLISH_CEILING_CONTEXT = 220;
 
 static string narrow(const wstring& text) {
     return wideStringToUtf8(text);

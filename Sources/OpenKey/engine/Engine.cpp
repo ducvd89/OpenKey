@@ -1103,6 +1103,43 @@ void upperCaseFirstCharacter() {
     }
 }
 
+/**
+ * The vowels the word ends with must be able to form a Vietnamese vowel group, or a mark key is just a
+ * letter. The mark tables only look at the tail of the word, so "sou" + "r" matched the lone "u" and
+ * became "sỏu" in "source". Judged without circumflex or horn, since "uo" may still become "ươ".
+ */
+static bool endVowelGroupPossible() {
+    int end = _index - 1;
+    while (end >= 0 && IS_CONSONANT(CHR(end)))
+        end--;
+    if (end < 0)
+        return true;
+    int start = end;
+    while (start > 0 && !IS_CONSONANT(CHR(start - 1)))
+        start--;
+    //"qu" and "gi" are consonants when a vowel follows
+    if (start < end && start > 0 && CHR(start) == KEY_U && CHR(start - 1) == KEY_Q)
+        start++;
+    else if (start < end && start == 1 && CHR(start) == KEY_I && CHR(0) == KEY_G)
+        start++;
+    const int length = end - start + 1;
+    if (length <= 1)
+        return true;
+    auto groups = _vowelCombine.find(CHR(start));
+    if (groups == _vowelCombine.end())
+        return false;
+    for (const vector<Uint32>& group : groups->second) {
+        if ((int)group.size() - 1 != length)
+            continue;
+        bool same = true;
+        for (int x = 0; x < length && same; x++)
+            same = (Uint16)(group[x + 1] & ~(TONE_MASK | TONEW_MASK)) == CHR(start + x);
+        if (same)
+            return true;
+    }
+    return false;
+}
+
 void handleMainKey(const Uint16& data, const bool& isCaps) {
     //if is Z key, remove mark
     if (IS_KEY_Z(data)) {
@@ -1153,6 +1190,10 @@ void handleMainKey(const Uint16& data, const bool& isCaps) {
     
     //if is mark key
     if (IS_MARK_KEY(data)) {
+        if (vCheckSpelling && !endVowelGroupPossible()) {
+            insertKey(data, isCaps); //not Vietnamese: "source" must not become "sỏuce"
+            return;
+        }
         for (auto& vowelEntry : _vowelForMark) {
             vector<vector<Uint16>>& charset = vowelEntry.second;
             isCorect = false;
